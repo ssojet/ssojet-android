@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test, lint and assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Verifies gradle-wrapper.jar against Gradle's published checksums.
+          validate-wrappers: true
+      # The runner image ships the Android SDK (ANDROID_HOME); AGP installs any missing platform.
+      - name: Format and static analysis
+        run: ./gradlew spotlessCheck detekt
+      - name: Unit tests (JVM and Robolectric)
+        run: ./gradlew :core:test :android:testDebugUnitTest :compose:testDebugUnitTest
+      - name: Android Lint
+        run: ./gradlew :android:lintRelease :compose:lintRelease
+      - name: Coverage (90% minimum on core)
+        run: ./gradlew :core:koverVerify koverXmlReport koverLog
+      - name: Assemble release AARs and POMs
+        run: ./gradlew :android:assembleRelease :compose:assembleRelease publishAllPublicationsToLocalRepository
