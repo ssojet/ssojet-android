@@ -1,0 +1,30 @@
+# Builds on detekt's default rules; only deliberate deviations are listed.
+complexity:
+  LongParameterList:
+    constructorThreshold: 11
+  TooManyFunctions:
+    thresholdInClasses: 20
+  LongMethod:
+    threshold: 120
+  CyclomaticComplexMethod:
+    threshold: 30
+  ComplexCondition:
+    threshold: 6
+style:
+  MagicNumber:
+    # Bit arithmetic of the base64 codec.
+    excludes: ['**/Base64Url.kt']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+  ReturnCount:
+    max: 8
+  ThrowsCount:
+    max: 25
+  MaxLineLength:
+    maxLineLength: 140
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+# Validation functions are deliberate, linear checklists that follow the specs
+# step by step (OIDC Core 3.1.3.7, RFC 6749, RFC 9207); splitting them would
+# hide the order of the checks, which matters.
