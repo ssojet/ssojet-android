@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Android 11+ package visibility: find browsers that support Custom Tabs. -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- Opens the Custom Tab and waits for it. Not exported: only this app can start it. -->
+        <activity
+            android:name="com.ssojet.android.internal.AuthManagementActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/SSOJet.Transparent" />
+
+        <!--
+          Receives the redirect. Set the scheme in the app's build.gradle.kts:
+              android { defaultConfig { manifestPlaceholders["ssojetRedirectScheme"] = "com.example.myapp" } }
+          For an https App Link, add your own verified intent-filter to this activity (see README).
+        -->
+        <activity
+            android:name="com.ssojet.android.SSOJetRedirectActivity"
+            android:exported="true"
+            android:theme="@style/SSOJet.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${ssojetRedirectScheme}" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
