@@ -39,6 +39,7 @@ android {
     publishing {
         singleVariant("release") {
             withSourcesJar()
+            withJavadocJar()
         }
     }
 }
@@ -99,9 +100,15 @@ publishing {
                     developer {
                         id.set("ssojet")
                         name.set("SSOJet")
+                        organization.set("SSOJet")
+                        organizationUrl.set("https://ssojet.com")
                     }
                 }
-                scm { url.set("https://github.com/ssojet/ssojet-android") }
+                scm {
+                    url.set("https://github.com/ssojet/ssojet-android")
+                    connection.set("scm:git:https://github.com/ssojet/ssojet-android.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/ssojet/ssojet-android.git")
+                }
             }
         }
     }
