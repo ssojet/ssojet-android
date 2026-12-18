@@ -46,3 +46,21 @@ kover {
         }
     }
 }
+
+// Maven Central requires a PGP signature on every artifact. The release
+// workflow supplies the key in MAVEN_GPG_PRIVATE_KEY (ASCII-armored) and
+// MAVEN_GPG_PASSPHRASE; without them (local builds, CI) nothing is signed.
+val signingKey = providers.environmentVariable("MAVEN_GPG_PRIVATE_KEY")
+val signingPassphrase = providers.environmentVariable("MAVEN_GPG_PASSPHRASE")
+subprojects {
+    plugins.withId("maven-publish") {
+        apply(plugin = "signing")
+        extensions.configure<SigningExtension> {
+            isRequired = signingKey.isPresent
+            if (signingKey.isPresent) {
+                useInMemoryPgpKeys(signingKey.get(), signingPassphrase.orNull)
+                sign(the<PublishingExtension>().publications)
+            }
+        }
+    }
+}
